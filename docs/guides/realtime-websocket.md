@@ -143,7 +143,7 @@ A working version sits at `examples/curl/07-ws-listen.mjs`.
 ## SDK
 
 ```ts
-import { WapiSocket } from "@wapi/sdk-ts";
+import { WapiSocket } from "@zakirkun/wapi-sdk";
 
 const sock = new WapiSocket({ baseUrl, apiKey, sessionId });
 sock.on("message.received", m => console.log(m.body));

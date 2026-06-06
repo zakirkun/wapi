@@ -56,7 +56,7 @@ git push origin main --tags
 The tag triggers GitHub Actions to:
 
 - Build and push the Docker image to `ghcr.io/zakirkun/wapi:X.Y.Z` and `:latest`.
-- Build the SDK and (if configured) publish to npm under `@wapi/sdk-ts`.
+- Build the SDK and (if configured) publish to npm under `@zakirkun/wapi-sdk`.
 - Build the OpenAPI spec artifact.
 - Create a GitHub release with the changelog section auto-extracted.
 

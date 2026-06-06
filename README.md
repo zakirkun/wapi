@@ -18,7 +18,7 @@ Self-hostable, multi-session WhatsApp API. REST + outbound webhooks + WebSocket 
 - **Campaigns.** Table-driven bulk messaging. Mustache templates with declared variables, per-target idempotency, pause/resume/cancel, opt-out enforcement.
 - **Media pipeline.** Inbound thumbnails (sharp), audio transcode to opus, video transcode to h.264 + faststart. Outbound `?transcode=1` opt-in.
 - **OpenAPI 3.1.** Generated from the same Zod schemas the routes use. Spec served at `/openapi.json`, Swagger UI at `/docs`.
-- **TypeScript SDK.** `@wapi/sdk-ts` — typed client + `WapiSocket` realtime helper.
+- **TypeScript SDK.** `@zakirkun/wapi-sdk` — typed client + `WapiSocket` realtime helper.
 
 ## Stack
 
@@ -107,7 +107,7 @@ Full reference: [docs/api/README.md](docs/api/README.md).
 ## SDK
 
 ```ts
-import { WapiClient, WapiSocket } from "@wapi/sdk-ts";
+import { WapiClient, WapiSocket } from "@zakirkun/wapi-sdk";
 
 const wapi = new WapiClient({ baseUrl: "http://localhost:3000", apiKey: "..." });
 await wapi.messages.text({ to: "5511999999999@c.us", body: "hello" });
@@ -128,7 +128,7 @@ Full site under [`docs/`](docs/README.md):
 | [`docs/getting-started/`](docs/getting-started/) | Overview, concepts, two quickstarts |
 | [`docs/guides/`](docs/guides/) | Messaging, webhooks, WebSocket, campaigns, anti-ban, media pipeline, sessions, templates, opt-outs, polls, newsletters & communities |
 | [`docs/api/`](docs/api/README.md) | REST endpoint index |
-| [`docs/sdk/`](docs/sdk/README.md) | `@wapi/sdk-ts` guide |
+| [`docs/sdk/`](docs/sdk/README.md) | `@zakirkun/wapi-sdk` guide |
 | [`docs/architecture/`](docs/architecture/) | Overview, code map, ports & adapters, message flow, anti-ban flow |
 | [`docs/operations/`](docs/operations/) | Deployment, monitoring, runbooks, scaling, backup |
 | [`docs/reference/`](docs/reference/) | Error codes, env vars, webhook events, legal, changelog |
@@ -147,7 +147,7 @@ wapi/
 │   └── wapi-media.service      systemd unit (media worker)
 ├── packages/
 │   ├── server/                 @wapi/server — API + workers
-│   ├── sdk/                    @wapi/sdk-ts — typed client
+│   ├── sdk/                    @zakirkun/wapi-sdk — typed client
 │   └── openapi-spec/           generated spec artifact
 ├── examples/
 │   ├── curl/                   01..07-*.{sh,mjs} numbered flows

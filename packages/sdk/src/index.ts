@@ -1,5 +1,5 @@
 /**
- * @wapi/sdk public API.
+ * @zakirkun/wapi-sdk public API.
  * Types are generated from the OpenAPI spec via `pnpm sdk:gen`.
  * This package keeps the surface intentionally thin: a fetch wrapper, a few
  * ergonomic helpers, and a WebSocket helper.

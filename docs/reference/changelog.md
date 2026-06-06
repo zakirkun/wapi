@@ -54,7 +54,7 @@ The "stand-alone runner + anti-ban + docs" release.
 - pnpm workspace monorepo (`packages/server`, `packages/sdk`, `packages/openapi-spec`).
 - Hybrid OpenAPI: zod-to-openapi registry walked at boot, served at `/openapi.json`, mirrored in Swagger UI at `/docs`.
 - `scripts/check-spec-drift.ts` to fail CI on unsynced specs.
-- `@wapi/sdk-ts` package with typed fetch client, ergonomic helpers, and `WapiSocket` WS helper.
+- `@zakirkun/wapi-sdk` package with typed fetch client, ergonomic helpers, and `WapiSocket` WS helper.
 - Curl example scripts under `examples/curl/`.
 - Bruno collection under `examples/bruno/`.
 - Documentation site under `docs/` (this site).

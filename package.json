@@ -17,8 +17,8 @@
     "spec:emit": "pnpm --filter @wapi/server spec:emit",
     "spec:build": "pnpm --filter @wapi/openapi-spec build",
     "spec:check": "tsx scripts/check-spec-drift.ts",
-    "sdk:gen": "pnpm --filter @wapi/sdk gen",
-    "sdk:build": "pnpm --filter @wapi/sdk build"
+    "sdk:gen": "pnpm --filter @zakirkun/wapi-sdk gen",
+    "sdk:build": "pnpm --filter @zakirkun/wapi-sdk build"
   },
   "devDependencies": {
     "tsx": "^4.19.2",

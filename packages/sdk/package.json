@@ -1,20 +1,57 @@
 {
-  "name": "@wapi/sdk",
+  "name": "@zakirkun/wapi-sdk",
   "version": "0.2.0",
-  "description": "TypeScript SDK for wapi",
+  "description": "TypeScript SDK for WAPI — typed REST client and WebSocket helper for the WAPI WhatsApp API server.",
+  "keywords": [
+    "wapi",
+    "whatsapp",
+    "whatsapp-api",
+    "wppconnect",
+    "sdk",
+    "typescript",
+    "websocket"
+  ],
+  "homepage": "https://github.com/zakirkun/wapi#readme",
+  "bugs": {
+    "url": "https://github.com/zakirkun/wapi/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zakirkun/wapi.git",
+    "directory": "packages/sdk"
+  },
+  "license": "MIT",
+  "author": "zakirkun",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
-    "./types": { "types": "./dist/generated/types.d.ts" }
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./types": {
+      "types": "./dist/generated/types.d.ts"
+    }
   },
-  "files": ["dist", "README.md"],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "scripts": {
     "gen": "openapi-typescript ../openapi-spec/dist/openapi.json -o src/generated/types.ts",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prepublishOnly": "pnpm build"
   },
   "dependencies": {},
   "devDependencies": {

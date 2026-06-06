@@ -93,7 +93,7 @@ catch (err) {
 
 - **One import line per source.** No `import * as x` unless the source actually exports a namespace.
 - **Type-only imports** use `import type`. ESBuild and tsc both prefer it; keeps emitted JS clean.
-- **No deep imports across package boundaries.** From `@wapi/sdk` you import `@wapi/sdk`, not `@wapi/sdk/dist/internal/foo`.
+- **No deep imports across package boundaries.** From `@zakirkun/wapi-sdk` you import `@zakirkun/wapi-sdk`, not internal subpaths.
 
 ## Logging
 

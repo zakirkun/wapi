@@ -1,4 +1,4 @@
-# SDK guide — `@wapi/sdk-ts`
+# SDK guide — `@zakirkun/wapi-sdk`
 
 Typed TypeScript client for WAPI. Two layers:
 
@@ -10,9 +10,9 @@ You can use either layer alone or both together. The helpers call into the typed
 ## Install
 
 ```bash
-pnpm add @wapi/sdk-ts
+pnpm add @zakirkun/wapi-sdk
 # or
-npm i @wapi/sdk-ts
+npm i @zakirkun/wapi-sdk
 ```
 
 Node 20+ or any modern browser. No transitive dependency on `node-fetch` — uses the platform's native `fetch` and `WebSocket`.
@@ -20,7 +20,7 @@ Node 20+ or any modern browser. No transitive dependency on `node-fetch` — use
 ## Initialise
 
 ```ts
-import { WapiClient } from "@wapi/sdk-ts";
+import { WapiClient } from "@zakirkun/wapi-sdk";
 
 const wapi = new WapiClient({
   baseUrl: "https://wapi.your.host",
@@ -114,7 +114,7 @@ if (d.status === "DEAD") await wapi.webhooks.redeliver("whk_...", "del_...");
 ## Realtime — `WapiSocket`
 
 ```ts
-import { WapiSocket } from "@wapi/sdk-ts";
+import { WapiSocket } from "@zakirkun/wapi-sdk";
 
 const sock = new WapiSocket({
   baseUrl: "wss://wapi.your.host",     // ws:// for plain HTTP
@@ -149,7 +149,7 @@ Browser, Bun, Deno, Node 22+ all use the global `WebSocket`. Node 20 will fall t
 Every call throws `WapiError` on non-2xx:
 
 ```ts
-import { WapiError } from "@wapi/sdk-ts";
+import { WapiError } from "@zakirkun/wapi-sdk";
 
 try {
   await wapi.messages.text({ to, body });
@@ -180,7 +180,7 @@ Branch on `code`, never on `status` — see [error codes](../reference/error-cod
 If you want to bypass the helpers and use the raw fetch types:
 
 ```ts
-import type { paths } from "@wapi/sdk-ts/types";
+import type { paths } from "@zakirkun/wapi-sdk/types";
 
 type SendTextBody = paths["/v1/messages/text"]["post"]["requestBody"]["content"]["application/json"];
 type SendTextResp = paths["/v1/messages/text"]["post"]["responses"]["200"]["content"]["application/json"];
@@ -193,7 +193,7 @@ Useful for type-checking your own service layer against the contract without goi
 The committed spec lives at `packages/openapi-spec/dist/openapi.json`. SDK regeneration:
 
 ```bash
-pnpm --filter @wapi/sdk-ts gen
+pnpm --filter @zakirkun/wapi-sdk gen
 ```
 
 CI fails the build if the live server's spec drifts from this file. So your client types are always in lockstep with the version you import — no surprise mismatches.
