@@ -1,0 +1,27 @@
+meta {
+  name: Create campaign
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/v1/campaigns
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{apiKey}}
+}
+
+body:json {
+  {
+    "name": "Hello blast",
+    "inlineBody": "Hi {{name}}",
+    "inlineType": "TEXT",
+    "targets": [
+      { "toJid": "5511111@c.us", "vars": { "name": "Alice" } },
+      { "toJid": "5511222@c.us", "vars": { "name": "Bob" } }
+    ]
+  }
+}

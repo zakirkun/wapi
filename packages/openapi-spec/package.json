@@ -1,0 +1,13 @@
+{
+  "name": "@wapi/openapi-spec",
+  "version": "0.2.0",
+  "description": "Generated OpenAPI spec artifact for wapi",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "tsx ../../scripts/emit-spec.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2"
+  }
+}

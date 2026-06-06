@@ -1,0 +1,467 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SessionStatus {
+  DISCONNECTED
+  PAIRING
+  OPENING
+  CONNECTED
+  CONFLICT
+  BANNED
+  RATE_LIMITED
+}
+
+enum MsgDirection {
+  IN
+  OUT
+}
+
+enum MsgStatus {
+  PENDING
+  SENT
+  DELIVERED
+  READ
+  PLAYED
+  FAILED
+}
+
+enum MsgType {
+  TEXT
+  IMAGE
+  VIDEO
+  AUDIO
+  PTT
+  DOCUMENT
+  STICKER
+  LOCATION
+  CONTACT
+  REACTION
+  POLL
+  LIST
+  BUTTONS
+  SYSTEM
+}
+
+enum WebhookStatus {
+  ACTIVE
+  PAUSED
+}
+
+enum DeliveryStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  DEAD
+}
+
+enum CampaignStatus {
+  DRAFT
+  SCHEDULED
+  RUNNING
+  PAUSED
+  COMPLETED
+  CANCELLED
+  FAILED
+}
+
+enum CampaignTargetStatus {
+  PENDING
+  SENT
+  FAILED
+  SKIPPED
+  OPTED_OUT
+}
+
+enum MediaJobStatus {
+  PENDING
+  RUNNING
+  DONE
+  FAILED
+}
+
+enum MediaJobKind {
+  TRANSCODE_AUDIO
+  TRANSCODE_VIDEO
+  TRANSCODE_IMAGE
+  THUMBNAIL
+}
+
+model Session {
+  id         String        @id @default(cuid())
+  name       String        @unique
+  apiKey     String        @unique
+  status     SessionStatus @default(DISCONNECTED)
+  waJid      String?
+  pushName   String?
+  throttleMs Int           @default(1000)
+
+  // Anti-ban: rate caps
+  minuteCap  Int  @default(20)
+  hourlyCap  Int  @default(300)
+  dailyCap   Int  @default(500)
+  recipientCooldownSec Int @default(15)
+
+  // Anti-ban: warmup
+  warmupEnabled    Boolean   @default(true)
+  warmupStartedAt  DateTime?
+  warmupOverride   Json?     // { day: cap } map to override default curve
+
+  // Anti-ban: mimicry
+  mimicryEnabled Boolean @default(true)
+  jitterPct      Int     @default(50)
+
+  // Anti-ban: pause
+  pausedUntil  DateTime?
+  pausedReason String?
+
+  meta       Json?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  token    SessionToken?
+  messages Message[]
+  webhooks Webhook[]
+  contacts Contact[]
+  chats    Chat[]
+  groups   Group[]
+  labels   Label[]
+
+  templates       Template[]
+  campaigns       Campaign[]
+  optouts         OptOut[]
+  optoutKeywords  OptOutKeyword[]
+  newsletters     Newsletter[]
+  communities     Community[]
+
+  @@index([status])
+}
+
+model SessionToken {
+  sessionId String   @id
+  data      Json
+  updatedAt DateTime @updatedAt
+  session   Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+}
+
+model Message {
+  id          String       @id @default(cuid())
+  sessionId   String
+  waId        String?
+  chatId      String
+  fromJid     String?
+  toJid       String?
+  direction   MsgDirection
+  type        MsgType
+  status      MsgStatus    @default(PENDING)
+  body        String?      @db.Text
+  caption     String?
+  mediaUrl    String?
+  mediaMime   String?
+  mediaSize   Int?
+  mediaSha256 String?
+  quotedWaId  String?
+  reactionTo  String?
+  raw         Json?
+  errorCode   String?
+  errorMsg    String?
+  idemKey     String?
+  hasEdits     Boolean   @default(false)
+  isViewOnce   Boolean   @default(false)
+  viewedAt     DateTime?
+  thumbnailUrl String?
+  timestamp   DateTime
+  createdAt   DateTime     @default(now())
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, waId])
+  @@unique([sessionId, idemKey])
+  @@index([sessionId, chatId, timestamp])
+  @@index([sessionId, direction, status])
+}
+
+model Chat {
+  sessionId   String
+  jid         String
+  name        String?
+  isGroup     Boolean   @default(false)
+  archived    Boolean   @default(false)
+  pinned      Boolean   @default(false)
+  muted       Boolean   @default(false)
+  unreadCount Int       @default(0)
+  lastMsgAt   DateTime?
+  meta        Json?
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@id([sessionId, jid])
+  @@index([sessionId, lastMsgAt])
+}
+
+model Contact {
+  sessionId   String
+  jid         String
+  pushName    String?
+  shortName   String?
+  isMyContact Boolean @default(false)
+  isBusiness  Boolean @default(false)
+  picUrl      String?
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@id([sessionId, jid])
+}
+
+model Group {
+  sessionId    String
+  jid          String
+  subject      String?
+  description  String?
+  ownerJid     String?
+  participants Json?
+  inviteCode   String?
+  meta         Json?
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@id([sessionId, jid])
+}
+
+model Label {
+  id        String  @id @default(cuid())
+  sessionId String
+  waLabelId String
+  name      String
+  color     Int?
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, waLabelId])
+}
+
+model Webhook {
+  id        String        @id @default(cuid())
+  sessionId String
+  url       String
+  secret    String
+  events    String[]
+  status    WebhookStatus @default(ACTIVE)
+  createdAt DateTime      @default(now())
+
+  session    Session           @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  deliveries WebhookDelivery[]
+
+  @@index([sessionId, status])
+}
+
+model WebhookDelivery {
+  id            String         @id @default(cuid())
+  webhookId     String
+  event         String
+  payload       Json
+  status        DeliveryStatus @default(PENDING)
+  attempts      Int            @default(0)
+  lastError     String?
+  responseCode  Int?
+  nextAttemptAt DateTime?
+  deliveredAt   DateTime?
+  createdAt     DateTime       @default(now())
+
+  webhook Webhook @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+
+  @@index([status, nextAttemptAt])
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  sessionId   String
+  waProductId String
+  name        String
+  description String?
+  price       Decimal? @db.Decimal(12, 2)
+  currency    String?
+  imageUrl    String?
+  meta        Json?
+
+  @@unique([sessionId, waProductId])
+}
+
+model Order {
+  id        String   @id @default(cuid())
+  sessionId String
+  waOrderId String
+  chatJid   String
+  total     Decimal? @db.Decimal(12, 2)
+  currency  String?
+  status    String?
+  items     Json?
+  createdAt DateTime @default(now())
+
+  @@unique([sessionId, waOrderId])
+}
+
+// ───────────────────────── v2 ─────────────────────────
+
+model Template {
+  id        String   @id @default(cuid())
+  sessionId String
+  name      String
+  type      MsgType
+  body      String?  @db.Text
+  caption   String?
+  mediaRef  String?
+  mediaMime String?
+  variables String[]
+  meta      Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  session   Session    @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  campaigns Campaign[]
+
+  @@unique([sessionId, name])
+}
+
+model Campaign {
+  id          String         @id @default(cuid())
+  sessionId   String
+  name        String
+  templateId  String?
+  inlineBody  String?        @db.Text
+  inlineType  MsgType?
+  status      CampaignStatus @default(DRAFT)
+  scheduledAt DateTime?
+  startedAt   DateTime?
+  completedAt DateTime?
+  totals      Json?
+  createdBy   String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  session  Session          @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  template Template?        @relation(fields: [templateId], references: [id])
+  targets  CampaignTarget[]
+
+  @@index([sessionId, status])
+  @@index([scheduledAt])
+}
+
+model CampaignTarget {
+  id         String               @id @default(cuid())
+  campaignId String
+  toJid      String
+  vars       Json?
+  status     CampaignTargetStatus @default(PENDING)
+  attempts   Int                  @default(0)
+  messageId  String?
+  errorCode  String?
+  errorMsg   String?
+  sentAt     DateTime?
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, toJid])
+  @@index([campaignId, status])
+}
+
+model OptOut {
+  sessionId String
+  jid       String
+  reason    String?
+  source    String   @default("manual")
+  createdAt DateTime @default(now())
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@id([sessionId, jid])
+}
+
+model OptOutKeyword {
+  sessionId String
+  keyword   String
+  enabled   Boolean @default(true)
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@id([sessionId, keyword])
+}
+
+model Newsletter {
+  sessionId      String
+  jid            String
+  name           String?
+  description    String?
+  pictureUrl     String?
+  inviteCode     String?
+  isOwner        Boolean  @default(false)
+  followersCount Int?
+  meta           Json?
+  updatedAt      DateTime @updatedAt
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@id([sessionId, jid])
+}
+
+model Community {
+  sessionId    String
+  jid          String
+  subject      String?
+  description  String?
+  ownerJid     String?
+  linkedGroups Json?
+  meta         Json?
+  updatedAt    DateTime @updatedAt
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@id([sessionId, jid])
+}
+
+model MessageEdit {
+  id        String   @id @default(cuid())
+  sessionId String
+  waId      String
+  prevBody  String?  @db.Text
+  newBody   String   @db.Text
+  editedAt  DateTime
+  createdAt DateTime @default(now())
+
+  @@index([sessionId, waId, editedAt])
+}
+
+model PollVote {
+  id          String   @id @default(cuid())
+  sessionId   String
+  pollWaId    String
+  voterJid    String
+  selectedIds Json
+  votedAt     DateTime
+  createdAt   DateTime @default(now())
+
+  @@unique([sessionId, pollWaId, voterJid])
+  @@index([sessionId, pollWaId])
+}
+
+model MediaJob {
+  id          String         @id @default(cuid())
+  sessionId   String
+  sourceRef   String
+  kind        MediaJobKind
+  status      MediaJobStatus @default(PENDING)
+  outputRef   String?
+  errorMsg    String?
+  durationMs  Int?
+  createdAt   DateTime       @default(now())
+  startedAt   DateTime?
+  completedAt DateTime?
+
+  @@index([sessionId, status])
+  @@index([sourceRef])
+}

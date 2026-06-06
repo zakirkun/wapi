@@ -1,0 +1,20 @@
+[Unit]
+Description=wapi media worker (ffmpeg/sharp transcode pipeline)
+After=network-online.target wapi.service
+Wants=network-online.target
+Requires=wapi.service
+
+[Service]
+Type=simple
+User=wapi
+Group=wapi
+WorkingDirectory=/opt/wapi
+EnvironmentFile=/opt/wapi/.env
+Environment=NODE_ENV=production
+Environment=WORKER_ROLE=media
+ExecStart=/usr/bin/node packages/server/dist/workers/media.worker.js
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

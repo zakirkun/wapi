@@ -1,0 +1,22 @@
+meta {
+  name: Register webhook
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/v1/webhooks
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{apiKey}}
+}
+
+body:json {
+  {
+    "url": "https://webhook.site/your-id",
+    "events": ["message.received", "message.ack", "campaign.target.update"]
+  }
+}

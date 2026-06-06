@@ -1,0 +1,21 @@
+[Unit]
+Description=wapi API server (WhatsApp unofficial API)
+After=network-online.target postgresql.service redis-server.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=wapi
+Group=wapi
+WorkingDirectory=/opt/wapi
+EnvironmentFile=/opt/wapi/.env
+Environment=NODE_ENV=production
+Environment=WORKER_ROLE=api
+ExecStartPre=/usr/bin/pnpm --filter @wapi/server exec prisma migrate deploy
+ExecStart=/usr/bin/node packages/server/dist/main.js
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

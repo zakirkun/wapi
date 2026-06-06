@@ -1,0 +1,25 @@
+{
+  "name": "@wapi/sdk",
+  "version": "0.2.0",
+  "description": "TypeScript SDK for wapi",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./types": { "types": "./dist/generated/types.d.ts" }
+  },
+  "files": ["dist", "README.md"],
+  "scripts": {
+    "gen": "openapi-typescript ../openapi-spec/dist/openapi.json -o src/generated/types.ts",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "openapi-typescript": "^7.4.4",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

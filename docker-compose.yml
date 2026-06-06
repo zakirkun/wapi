@@ -1,0 +1,104 @@
+name: wapi
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-wapi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wapi}
+      POSTGRES_DB: ${POSTGRES_DB:-wapi}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - wapi_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-wapi}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - wapi_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  wapi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: wapi:latest
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      WAIT_FOR_DB: "1"
+      WORKER_ROLE: api
+      HTTP_HOST: 0.0.0.0
+      HTTP_PORT: 3000
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      MASTER_API_KEY: ${MASTER_API_KEY:?set MASTER_API_KEY in .env}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-wapi}:${POSTGRES_PASSWORD:-wapi}@postgres:5432/${POSTGRES_DB:-wapi}?schema=public
+      REDIS_URL: redis://redis:6379
+      MEDIA_BASE_URL: ${MEDIA_BASE_URL:-http://localhost:3000}
+      MEDIA_SIGNING_KEY: ${MEDIA_SIGNING_KEY:?set MEDIA_SIGNING_KEY in .env}
+      MEDIA_DIR: /var/lib/wapi/media
+      CHROMIUM_PATH: /usr/bin/chromium
+      CHROMIUM_PROFILES_DIR: /var/lib/wapi/chromium-profiles
+      FFMPEG_PATH: /usr/bin/ffmpeg
+    ports:
+      - "${HTTP_PORT:-3000}:3000"
+    volumes:
+      - wapi_media:/var/lib/wapi/media
+      - wapi_chromium:/var/lib/wapi/chromium-profiles
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  wapi-media-worker:
+    image: wapi:latest
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      wapi:
+        condition: service_started
+    command: ["worker"]
+    environment:
+      NODE_ENV: production
+      WAIT_FOR_DB: "1"
+      SKIP_MIGRATE: "1"
+      WORKER_ROLE: media
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      MASTER_API_KEY: ${MASTER_API_KEY:?set MASTER_API_KEY in .env}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-wapi}:${POSTGRES_PASSWORD:-wapi}@postgres:5432/${POSTGRES_DB:-wapi}?schema=public
+      REDIS_URL: redis://redis:6379
+      MEDIA_BASE_URL: ${MEDIA_BASE_URL:-http://localhost:3000}
+      MEDIA_SIGNING_KEY: ${MEDIA_SIGNING_KEY:?set MEDIA_SIGNING_KEY in .env}
+      MEDIA_DIR: /var/lib/wapi/media
+      FFMPEG_PATH: /usr/bin/ffmpeg
+    volumes:
+      - wapi_media:/var/lib/wapi/media
+
+volumes:
+  wapi_pg:
+  wapi_redis:
+  wapi_media:
+  wapi_chromium:

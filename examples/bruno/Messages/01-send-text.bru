@@ -1,0 +1,22 @@
+meta {
+  name: Send text
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/v1/messages/text
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{apiKey}}
+}
+
+body:json {
+  {
+    "to": "5511999999999@c.us",
+    "body": "hello from wapi"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "wapi",
+  "version": "0.2.0",
+  "private": true,
+  "description": "WhatsApp unofficial API monorepo (wppconnect + Hono + Prisma)",
+  "type": "module",
+  "engines": {
+    "node": ">=20.10",
+    "pnpm": ">=9"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @wapi/server dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r --filter @wapi/server test",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "spec:emit": "pnpm --filter @wapi/server spec:emit",
+    "spec:build": "pnpm --filter @wapi/openapi-spec build",
+    "spec:check": "tsx scripts/check-spec-drift.ts",
+    "sdk:gen": "pnpm --filter @wapi/sdk gen",
+    "sdk:build": "pnpm --filter @wapi/sdk build"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
