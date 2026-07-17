@@ -5,7 +5,7 @@
 # pass WORKER_ROLE=media).
 
 # ───── 1. base — runtime libs (Chromium, ffmpeg, fonts) ────────────────
-FROM node:20-bookworm-slim AS base
+FROM node:22-bookworm-slim AS base   # ✅ ИЗМЕНЕНО: 20 → 22
 ENV PNPM_HOME=/root/.local/share/pnpm
 ENV PATH="$PNPM_HOME:$PATH"
 RUN apt-get update && apt-get install -y --no-install-recommends \
