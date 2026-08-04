@@ -33,7 +33,7 @@
     "@prisma/client": "^5.22.0",
     "@wppconnect-team/wppconnect": "^1.36.0",
     "bullmq": "^5.34.0",
-    "hono": "^4.6.14",
+    "hono": "^4.12.34",
     "ioredis": "^5.4.1",
     "mustache": "^4.2.0",
     "p-queue": "^8.0.1",
